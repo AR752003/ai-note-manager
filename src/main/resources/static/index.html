@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>NoteFlow — Tasks &amp; notes</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #172033;
+            --muted: #68738a;
+            --line: #e4e9f1;
+            --paper: #fff;
+            --canvas: #f5f7fb;
+            --accent: #635bdb;
+            --accent-dark: #4e46c5;
+            --shadow: 0 16px 40px rgb(26 39 70 / 7%);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            background: var(--canvas);
+            color: var(--ink);
+            font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        button, input, textarea { font: inherit; }
+        button { cursor: pointer; }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 76px;
+            padding: 0 max(24px, calc((100vw - 1180px) / 2));
+            border-bottom: 1px solid var(--line);
+            background: var(--paper);
+        }
+
+        .brand { display: flex; align-items: center; gap: 11px; font-size: 18px; font-weight: 750; letter-spacing: -.04em; }
+        .brand-mark {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 19px;
+        }
+        .topbar-note { color: var(--muted); font-size: 13px; }
+
+        main { width: min(1180px, calc(100% - 48px)); margin: 54px auto 80px; }
+        .intro { margin-bottom: 30px; }
+        .eyebrow { margin: 0 0 8px; color: var(--accent); font-size: 12px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+        h1 { margin: 0; font-size: clamp(30px, 4vw, 42px); letter-spacing: -.055em; line-height: 1.15; }
+        .intro-copy { margin: 12px 0 0; color: var(--muted); font-size: 16px; }
+
+        .workspace { display: grid; grid-template-columns: minmax(280px, 370px) minmax(0, 1fr); align-items: start; gap: 24px; }
+        .panel { border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: var(--shadow); }
+        .form-panel { position: sticky; top: 24px; padding: 24px; }
+        .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+        h2 { margin: 0; font-size: 18px; letter-spacing: -.025em; }
+        .form-hint { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+        .field { display: grid; gap: 7px; margin-bottom: 17px; }
+        label { font-size: 13px; font-weight: 650; }
+        input, textarea {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            outline: none;
+            background: #fcfdff;
+            color: var(--ink);
+            transition: border-color .15s, box-shadow .15s;
+        }
+        input { min-height: 44px; padding: 10px 12px; }
+        textarea { min-height: 154px; padding: 11px 12px; resize: vertical; }
+        input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(99 91 219 / 13%); }
+        input::placeholder, textarea::placeholder { color: #9aa3b4; }
+        .field-footer { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; }
+
+        .primary-button {
+            display: inline-flex;
+            min-height: 46px;
+            width: 100%;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 700;
+            transition: background .15s, transform .15s;
+        }
+        .primary-button:hover:not(:disabled) { transform: translateY(-1px); background: var(--accent-dark); }
+        .primary-button:disabled { cursor: wait; opacity: .7; }
+        .notice { min-height: 20px; margin: 12px 0 0; color: #b42318; font-size: 13px; }
+        .notice:empty { margin-top: 0; }
+
+        .list-panel { min-height: 420px; padding: 24px; }
+        .list-heading { align-items: flex-start; margin-bottom: 21px; }
+        .count { display: inline-flex; min-width: 28px; height: 25px; align-items: center; justify-content: center; padding: 0 8px; border-radius: 20px; background: #f0efff; color: var(--accent-dark); font-size: 12px; font-weight: 750; }
+        .list-title { display: flex; align-items: center; gap: 10px; }
+        .refresh-button, .delete-button {
+            display: inline-grid;
+            width: 36px;
+            height: 36px;
+            flex: 0 0 auto;
+            place-items: center;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: #fff;
+            color: var(--muted);
+        }
+        .refresh-button:hover, .delete-button:hover { border-color: #c9c4ff; color: var(--accent-dark); }
+        .task-list { display: grid; gap: 13px; }
+        .task-card { padding: 18px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+        .task-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+        .task-title { margin: 0; overflow-wrap: anywhere; font-size: 16px; font-weight: 720; letter-spacing: -.02em; }
+        .priority { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; padding: 5px 9px; border-radius: 20px; background: #f0f2f6; color: #5b6475; font-size: 11px; font-weight: 750; letter-spacing: .04em; }
+        .priority::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
+        .priority-high { background: #fff0ef; color: #c43225; }
+        .priority-medium { background: #fff7e6; color: #a76a00; }
+        .priority-low { background: #eaf8f0; color: #21804b; }
+        .task-summary { margin: 12px 0 0; color: #3e4960; overflow-wrap: anywhere; }
+        .task-notes { margin: 10px 0 0; color: var(--muted); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .task-footer { display: flex; justify-content: flex-end; margin-top: 12px; }
+        .delete-button { width: auto; height: 31px; padding: 0 10px; gap: 6px; font-size: 12px; }
+        .empty-state, .loading-state { padding: 56px 20px; color: var(--muted); text-align: center; }
+        .empty-icon { display: block; margin-bottom: 12px; font-size: 30px; }
+        .empty-state strong { display: block; margin-bottom: 5px; color: var(--ink); font-size: 15px; }
+        .loading-state { display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .spinner { width: 16px; height: 16px; border: 2px solid #e4e2ff; border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .list-error { padding: 15px; border-radius: 10px; background: #fff2f0; color: #a12c21; font-size: 13px; }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+
+        @media (max-width: 760px) {
+            main { width: min(100% - 32px, 560px); margin-top: 35px; }
+            .topbar { min-height: 66px; padding: 0 16px; }
+            .topbar-note { display: none; }
+            .workspace { grid-template-columns: 1fr; gap: 16px; }
+            .form-panel { position: static; }
+        }
+        @media (max-width: 420px) {
+            main { width: calc(100% - 24px); }
+            .form-panel, .list-panel { padding: 18px; }
+            .task-card { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+<header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>NoteFlow</span></div>
+    <span class="topbar-note">Your notes, organized into action</span>
+</header>
+
+<main>
+    <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Personal workspace</p>
+        <h1 id="page-title">Notes to next steps.</h1>
+        <p class="intro-copy">Capture what’s on your mind. Your AI assistant will summarize it and suggest a priority.</p>
+    </section>
+
+    <div class="workspace">
+        <section class="panel form-panel" aria-labelledby="form-title">
+            <div class="section-heading">
+                <div>
+                    <h2 id="form-title">Create a task</h2>
+                    <p class="form-hint">Add a title and the notes behind it.</p>
+                </div>
+            </div>
+            <form id="task-form">
+                <div class="field">
+                    <label for="title">Task title</label>
+                    <input id="title" name="title" type="text" maxlength="255" placeholder="e.g. Plan the product launch" required>
+                </div>
+                <div class="field">
+                    <label for="notes">Notes</label>
+                    <textarea id="notes" name="rawNotes" maxlength="2000" placeholder="Add context, ideas, or anything you want to remember…"></textarea>
+                    <div class="field-footer"><span>AI will create a short summary and priority.</span><span id="character-count">0/2000</span></div>
+                </div>
+                <button class="primary-button" id="submit-button" type="submit"><span aria-hidden="true">＋</span><span id="submit-label">Save task</span></button>
+                <p class="notice" id="form-notice" role="alert"></p>
+            </form>
+        </section>
+
+        <section class="panel list-panel" aria-labelledby="tasks-title">
+            <div class="section-heading list-heading">
+                <div>
+                    <div class="list-title"><h2 id="tasks-title">Your tasks</h2><span class="count" id="task-count">0</span></div>
+                    <p class="form-hint">Tasks and their AI-generated summaries.</p>
+                </div>
+                <button class="refresh-button" id="refresh-button" type="button" aria-label="Refresh tasks" title="Refresh tasks">↻</button>
+            </div>
+            <div id="task-list" class="task-list" aria-live="polite">
+                <div class="loading-state"><span class="spinner" aria-hidden="true"></span><span>Loading your tasks…</span></div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script>
+    const form = document.getElementById("task-form");
+    const titleInput = document.getElementById("title");
+    const notesInput = document.getElementById("notes");
+    const taskList = document.getElementById("task-list");
+    const taskCount = document.getElementById("task-count");
+    const formNotice = document.getElementById("form-notice");
+    const submitButton = document.getElementById("submit-button");
+    const submitLabel = document.getElementById("submit-label");
+
+    function setLoading(message) {
+        taskList.replaceChildren();
+        const state = document.createElement("div");
+        state.className = "loading-state";
+        const spinner = document.createElement("span");
+        spinner.className = "spinner";
+        spinner.setAttribute("aria-hidden", "true");
+        const label = document.createElement("span");
+        label.textContent = message;
+        state.append(spinner, label);
+        taskList.append(state);
+    }
+
+    function showListError(message) {
+        taskList.replaceChildren();
+        const error = document.createElement("div");
+        error.className = "list-error";
+        error.setAttribute("role", "alert");
+        error.textContent = message;
+        taskList.append(error);
+    }
+
+    async function responseError(response) {
+        const body = await response.text();
+        return body.trim() || `Request failed (${response.status}).`;
+    }
+
+    async function loadTasks() {
+        setLoading("Loading your tasks…");
+        try {
+            const response = await fetch("/api/tasks");
+            if (!response.ok) throw new Error(await responseError(response));
+            const tasks = await response.json();
+            renderTasks(tasks);
+        } catch (error) {
+            taskCount.textContent = "0";
+            showListError(`Could not load tasks. ${error.message}`);
+        }
+    }
+
+    function renderTasks(tasks) {
+        taskCount.textContent = String(tasks.length);
+        taskList.replaceChildren();
+
+        if (tasks.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+            const icon = document.createElement("span");
+            icon.className = "empty-icon";
+            icon.setAttribute("aria-hidden", "true");
+            icon.textContent = "✎";
+            const title = document.createElement("strong");
+            title.textContent = "Nothing on your list yet";
+            const message = document.createElement("span");
+            message.textContent = "Add your first task and notes to get started.";
+            empty.append(icon, title, message);
+            taskList.append(empty);
+            return;
+        }
+
+        tasks.forEach((task) => taskList.append(createTaskCard(task)));
+    }
+
+    function createTaskCard(task) {
+        const card = document.createElement("article");
+        card.className = "task-card";
+
+        const top = document.createElement("div");
+        top.className = "task-top";
+        const title = document.createElement("h3");
+        title.className = "task-title";
+        title.textContent = task.title || "Untitled task";
+        const priority = document.createElement("span");
+        const level = (task.priority || "MEDIUM").toUpperCase();
+        priority.className = `priority priority-${level.toLowerCase()}`;
+        priority.textContent = level;
+        top.append(title, priority);
+        card.append(top);
+
+        if (task.aiSummary) {
+            const summary = document.createElement("p");
+            summary.className = "task-summary";
+            summary.textContent = task.aiSummary;
+            card.append(summary);
+        }
+
+        if (task.rawNotes) {
+            const notes = document.createElement("p");
+            notes.className = "task-notes";
+            notes.textContent = task.rawNotes;
+            card.append(notes);
+        }
+
+        const footer = document.createElement("div");
+        footer.className = "task-footer";
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.type = "button";
+        deleteButton.textContent = "Delete";
+        deleteButton.setAttribute("aria-label", `Delete ${task.title || "task"}`);
+        deleteButton.addEventListener("click", () => deleteTask(task.id, deleteButton));
+        footer.append(deleteButton);
+        card.append(footer);
+
+        return card;
+    }
+
+    async function deleteTask(id, button) {
+        button.disabled = true;
+        try {
+            const response = await fetch(`/api/tasks/${encodeURIComponent(id)}`, { method: "DELETE" });
+            if (!response.ok) throw new Error(await responseError(response));
+            await loadTasks();
+        } catch (error) {
+            button.disabled = false;
+            formNotice.textContent = `Could not delete the task. ${error.message}`;
+        }
+    }
+
+    notesInput.addEventListener("input", () => {
+        document.getElementById("character-count").textContent = `${notesInput.value.length}/2000`;
+    });
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        formNotice.textContent = "";
+        submitButton.disabled = true;
+        submitLabel.textContent = "Saving…";
+
+        try {
+            const response = await fetch("/api/tasks", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    title: titleInput.value.trim(),
+                    rawNotes: notesInput.value.trim()
+                })
+            });
+            if (!response.ok) throw new Error(await responseError(response));
+
+            form.reset();
+            document.getElementById("character-count").textContent = "0/2000";
+            await loadTasks();
+            titleInput.focus();
+        } catch (error) {
+            formNotice.textContent = `Could not save the task. ${error.message}`;
+        } finally {
+            submitButton.disabled = false;
+            submitLabel.textContent = "Save task";
+        }
+    });
+
+    document.getElementById("refresh-button").addEventListener("click", loadTasks);
+    loadTasks();
+</script>
+</body>
+</html>
