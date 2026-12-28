@@ -83,6 +83,11 @@
         input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(99 91 219 / 13%); }
         input::placeholder, textarea::placeholder { color: #9aa3b4; }
         .field-footer { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; }
+        .option { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 18px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fafaff; }
+        .option input { width: 16px; min-height: 16px; margin: 2px 0 0; accent-color: var(--accent); }
+        .option-copy { display: grid; gap: 2px; }
+        .option-copy label { cursor: pointer; }
+        .option-copy span { color: var(--muted); font-size: 12px; }
 
         .primary-button {
             display: inline-flex;
@@ -119,8 +124,20 @@
             color: var(--muted);
         }
         .refresh-button:hover, .delete-button:hover { border-color: #c9c4ff; color: var(--accent-dark); }
-        .task-list { display: grid; gap: 13px; }
-        .task-card { padding: 18px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+        .task-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+        .task-card {
+            display: flex;
+            height: 260px;
+            flex-direction: column;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: #fff;
+            cursor: pointer;
+            transition: border-color .15s, transform .15s, box-shadow .15s;
+        }
+        .task-card:hover { border-color: #bcb7f7; transform: translateY(-2px); box-shadow: 0 10px 24px rgb(26 39 70 / 8%); }
+        .task-card.completed { opacity: .72; }
         .task-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
         .task-title { margin: 0; overflow-wrap: anywhere; font-size: 16px; font-weight: 720; letter-spacing: -.02em; }
         .priority { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; padding: 5px 9px; border-radius: 20px; background: #f0f2f6; color: #5b6475; font-size: 11px; font-weight: 750; letter-spacing: .04em; }
@@ -128,10 +145,85 @@
         .priority-high { background: #fff0ef; color: #c43225; }
         .priority-medium { background: #fff7e6; color: #a76a00; }
         .priority-low { background: #eaf8f0; color: #21804b; }
-        .task-summary { margin: 12px 0 0; color: #3e4960; overflow-wrap: anywhere; }
-        .task-notes { margin: 10px 0 0; color: var(--muted); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
-        .task-footer { display: flex; justify-content: flex-end; margin-top: 12px; }
+        .task-summary {
+            display: -webkit-box;
+            margin: 12px 0 0;
+            overflow: hidden;
+            color: #3e4960;
+            overflow-wrap: anywhere;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+        }
+        .task-plan { margin: 14px 0 0; padding: 13px 15px; border-left: 3px solid var(--accent); border-radius: 0 9px 9px 0; background: #f8f7ff; }
+        .task-plan h4 { margin: 0 0 6px; color: var(--accent-dark); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+        .task-plan p { margin: 0; color: #3e4960; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .task-notes {
+            display: -webkit-box;
+            margin: 10px 0 0;
+            overflow: hidden;
+            color: var(--muted);
+            font-size: 13px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+        .task-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+        .deadline, .status { padding: 5px 9px; border-radius: 20px; background: #f0f2f6; color: #5b6475; font-size: 11px; font-weight: 650; }
+        .deadline.overdue { background: #fff0ef; color: #c43225; }
+        .status.completed { background: #eaf8f0; color: #21804b; }
+        .task-footer { display: flex; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 12px; }
+        .complete-button { height: 31px; padding: 0 10px; border: 1px solid #c9c4ff; border-radius: 9px; background: #f8f7ff; color: var(--accent-dark); font-size: 12px; font-weight: 650; }
+        .complete-button:hover:not(:disabled) { background: #efedff; }
         .delete-button { width: auto; height: 31px; padding: 0 10px; gap: 6px; font-size: 12px; }
+        .task-workspace {
+            grid-column: 1 / -1;
+            padding: 24px;
+            border: 1px solid #c9c4ff;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 12px 32px rgb(26 39 70 / 8%);
+        }
+        .workspace-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+        .workspace-title { margin: 0; font-size: 22px; letter-spacing: -.035em; }
+        .workspace-close { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--muted); font-size: 20px; }
+        .workspace-summary { color: #3e4960; }
+        .workspace-notes { padding: 14px; border-radius: 10px; background: #f7f8fb; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+        .workspace-plan { margin-top: 18px; padding: 16px; border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; background: #f8f7ff; }
+        .workspace-plan h3 { margin: 0 0 8px; color: var(--accent-dark); font-size: 13px; letter-spacing: .05em; text-transform: uppercase; }
+        .workspace-plan p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .workspace-actions { display: flex; justify-content: flex-end; margin-top: 18px; }
+        .workspace-plan-button { min-height: 42px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 700; }
+        .workspace-plan-button:disabled { cursor: wait; opacity: .7; }
+        .workspace-error { min-height: 20px; margin: 10px 0 0; color: #b42318; font-size: 13px; }
+        .chat-section { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+        .chat-heading { margin: 0 0 12px; font-size: 16px; }
+        .chat-messages {
+            display: flex;
+            min-height: 180px;
+            max-height: 320px;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #f7f8fb;
+        }
+        .chat-empty { margin: auto; color: var(--muted); font-size: 13px; text-align: center; }
+        .chat-message { max-width: 82%; padding: 10px 12px; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+        .chat-message.user { align-self: flex-end; border-bottom-right-radius: 3px; background: var(--accent); color: #fff; }
+        .chat-message.assistant { align-self: flex-start; border-bottom-left-radius: 3px; background: #fff; color: #3e4960; box-shadow: 0 2px 8px rgb(26 39 70 / 6%); }
+        .chat-form { display: flex; align-items: flex-end; gap: 10px; margin-top: 12px; }
+        .chat-input {
+            min-height: 42px;
+            max-height: 180px;
+            flex: 1;
+            padding: 9px 12px;
+            resize: vertical;
+        }
+        .chat-send { min-width: 86px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 700; }
+        .chat-send:disabled { cursor: wait; opacity: .7; }
         .empty-state, .loading-state { padding: 56px 20px; color: var(--muted); text-align: center; }
         .empty-icon { display: block; margin-bottom: 12px; font-size: 30px; }
         .empty-state strong { display: block; margin-bottom: 5px; color: var(--ink); font-size: 15px; }
@@ -147,6 +239,7 @@
             .topbar-note { display: none; }
             .workspace { grid-template-columns: 1fr; gap: 16px; }
             .form-panel { position: static; }
+            .task-list { grid-template-columns: 1fr; }
         }
         @media (max-width: 420px) {
             main { width: calc(100% - 24px); }
@@ -165,7 +258,7 @@
     <section class="intro" aria-labelledby="page-title">
         <p class="eyebrow">Personal workspace</p>
         <h1 id="page-title">Notes to next steps.</h1>
-        <p class="intro-copy">Capture what’s on your mind. Your AI assistant will summarize it and suggest a priority.</p>
+        <p class="intro-copy">Capture what’s on your mind. Your AI assistant will summarize it, suggest a priority, and draft a plan when asked.</p>
     </section>
 
     <div class="workspace">
@@ -185,6 +278,18 @@
                     <label for="notes">Notes</label>
                     <textarea id="notes" name="rawNotes" maxlength="2000" placeholder="Add context, ideas, or anything you want to remember…"></textarea>
                     <div class="field-footer"><span>AI will create a short summary and priority.</span><span id="character-count">0/2000</span></div>
+                </div>
+                <div class="field">
+                    <label for="deadline">Expected deadline</label>
+                    <input id="deadline" name="expectedDeadline" type="date">
+                    <div class="field-footer"><span>Incomplete overdue tasks move up one priority level.</span></div>
+                </div>
+                <div class="option">
+                    <input id="draft-plan" name="draftPlanRequested" type="checkbox">
+                    <div class="option-copy">
+                        <label for="draft-plan">Draft an AI action plan</label>
+                        <span>Use the local model to turn this task into numbered next steps.</span>
+                    </div>
                 </div>
                 <button class="primary-button" id="submit-button" type="submit"><span aria-hidden="true">＋</span><span id="submit-label">Save task</span></button>
                 <p class="notice" id="form-notice" role="alert"></p>
@@ -206,15 +311,55 @@
     </div>
 </main>
 
+<section class="task-workspace" id="task-workspace" hidden>
+    <div class="workspace-header">
+        <h2 class="workspace-title" id="workspace-title"></h2>
+        <button class="workspace-close" id="workspace-close" type="button" aria-label="Close task workspace">×</button>
+    </div>
+    <p class="workspace-summary" id="workspace-summary"></p>
+    <p class="workspace-notes" id="workspace-notes"></p>
+    <section class="workspace-plan" id="workspace-plan" hidden>
+        <h3>AI action plan</h3>
+        <p id="workspace-plan-content"></p>
+    </section>
+    <p class="workspace-error" id="workspace-error" role="alert"></p>
+    <div class="workspace-actions">
+        <button class="workspace-plan-button" id="workspace-plan-button" type="button">Draft plan with AI</button>
+    </div>
+    <section class="chat-section" aria-labelledby="chat-heading">
+        <h3 class="chat-heading" id="chat-heading">Discuss this task</h3>
+        <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+        <form class="chat-form" id="chat-form">
+            <textarea class="chat-input" id="chat-input" maxlength="4000" rows="1" placeholder="Ask about this task…" required></textarea>
+            <button class="chat-send" id="chat-send" type="submit">Send</button>
+        </form>
+    </section>
+</section>
+
 <script>
     const form = document.getElementById("task-form");
     const titleInput = document.getElementById("title");
     const notesInput = document.getElementById("notes");
+    const deadlineInput = document.getElementById("deadline");
+    const draftPlanInput = document.getElementById("draft-plan");
     const taskList = document.getElementById("task-list");
     const taskCount = document.getElementById("task-count");
     const formNotice = document.getElementById("form-notice");
     const submitButton = document.getElementById("submit-button");
     const submitLabel = document.getElementById("submit-label");
+    const taskWorkspace = document.getElementById("task-workspace");
+    const workspaceTitle = document.getElementById("workspace-title");
+    const workspaceSummary = document.getElementById("workspace-summary");
+    const workspaceNotes = document.getElementById("workspace-notes");
+    const workspacePlan = document.getElementById("workspace-plan");
+    const workspacePlanContent = document.getElementById("workspace-plan-content");
+    const workspacePlanButton = document.getElementById("workspace-plan-button");
+    const workspaceError = document.getElementById("workspace-error");
+    const chatMessages = document.getElementById("chat-messages");
+    const chatForm = document.getElementById("chat-form");
+    const chatInput = document.getElementById("chat-input");
+    const chatSend = document.getElementById("chat-send");
+    let selectedTaskId = null;
 
     function setLoading(message) {
         taskList.replaceChildren();
@@ -241,6 +386,27 @@
     async function responseError(response) {
         const body = await response.text();
         return body.trim() || `Request failed (${response.status}).`;
+    }
+
+    function appendFormattedText(container, text) {
+        const segments = text.split(/(\*\*[^*]+\*\*)/g);
+        segments.forEach((segment) => {
+            if (!segment) return;
+            if (segment.startsWith("**") && segment.endsWith("**")) {
+                const bold = document.createElement("strong");
+                bold.textContent = segment.slice(2, -2);
+                container.append(bold);
+            } else {
+                container.append(document.createTextNode(segment));
+            }
+        });
+    }
+
+    function cleanSummary(summary) {
+        return summary
+            .replace(/\s*\bPRIORITY\s*:\s*(?:HIGH|MEDIUM|LOW)\b/gi, "")
+            .replace(/\s+/g, " ")
+            .trim();
     }
 
     async function loadTasks() {
@@ -282,6 +448,17 @@
     function createTaskCard(task) {
         const card = document.createElement("article");
         card.className = "task-card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-label", `View details for ${task.title || "task"}`);
+        if (task.completed) card.classList.add("completed");
+        card.addEventListener("click", () => openTaskWorkspace(task));
+        card.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                openTaskWorkspace(task);
+            }
+        });
 
         const top = document.createElement("div");
         top.className = "task-top";
@@ -298,7 +475,7 @@
         if (task.aiSummary) {
             const summary = document.createElement("p");
             summary.className = "task-summary";
-            summary.textContent = task.aiSummary;
+            summary.textContent = cleanSummary(task.aiSummary);
             card.append(summary);
         }
 
@@ -309,18 +486,203 @@
             card.append(notes);
         }
 
+        if (task.expectedDeadline || task.completed) {
+            const meta = document.createElement("div");
+            meta.className = "task-meta";
+
+            if (task.expectedDeadline) {
+                const deadline = document.createElement("span");
+                const deadlineDate = new Date(`${task.expectedDeadline}T00:00:00`);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const isOverdue = !task.completed && deadlineDate < today;
+                deadline.className = `deadline${isOverdue ? " overdue" : ""}`;
+                deadline.textContent = `${isOverdue ? "Overdue" : "Due"}: ${deadlineDate.toLocaleDateString()}`;
+                meta.append(deadline);
+            }
+
+            if (task.completed) {
+                const status = document.createElement("span");
+                status.className = "status completed";
+                status.textContent = "Completed";
+                meta.append(status);
+            }
+            card.append(meta);
+        }
+
         const footer = document.createElement("div");
         footer.className = "task-footer";
+        const completeButton = document.createElement("button");
+        completeButton.className = "complete-button";
+        completeButton.type = "button";
+        completeButton.textContent = task.completed ? "Reopen task" : "Mark complete";
+        completeButton.setAttribute("aria-label", `${task.completed ? "Reopen" : "Complete"} ${task.title || "task"}`);
+        completeButton.addEventListener("click", (event) => {
+            event.stopPropagation();
+            setCompleted(task.id, !task.completed, completeButton);
+        });
         const deleteButton = document.createElement("button");
         deleteButton.className = "delete-button";
         deleteButton.type = "button";
         deleteButton.textContent = "Delete";
         deleteButton.setAttribute("aria-label", `Delete ${task.title || "task"}`);
-        deleteButton.addEventListener("click", () => deleteTask(task.id, deleteButton));
-        footer.append(deleteButton);
+        deleteButton.addEventListener("click", (event) => {
+            event.stopPropagation();
+            deleteTask(task.id, deleteButton);
+        });
+        footer.append(completeButton, deleteButton);
         card.append(footer);
 
         return card;
+    }
+
+    async function openTaskWorkspace(task) {
+        selectedTaskId = task.id;
+        workspaceTitle.textContent = task.title || "Untitled task";
+        workspaceSummary.textContent = task.aiSummary ? cleanSummary(task.aiSummary) : "No AI summary available.";
+        workspaceNotes.textContent = task.rawNotes || "No additional notes.";
+        workspaceError.textContent = "";
+        workspacePlan.hidden = !task.aiPlan;
+        workspacePlanContent.replaceChildren();
+        if (task.aiPlan) appendFormattedText(workspacePlanContent, task.aiPlan);
+        workspacePlanButton.textContent = task.aiPlan ? "Regenerate plan with AI" : "Draft plan with AI";
+        taskWorkspace.hidden = false;
+        taskList.append(taskWorkspace);
+        taskWorkspace.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        await loadChatMessages();
+    }
+
+    function renderChatMessages(messages) {
+        chatMessages.replaceChildren();
+        if (messages.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "chat-empty";
+            empty.textContent = "Start a conversation about this task.";
+            chatMessages.append(empty);
+            return;
+        }
+
+        messages.forEach((message) => {
+            const bubble = document.createElement("div");
+            bubble.className = `chat-message ${message.role.toLowerCase()}`;
+            bubble.textContent = message.content;
+            chatMessages.append(bubble);
+        });
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    async function loadChatMessages() {
+        if (selectedTaskId === null) return;
+        chatMessages.replaceChildren();
+        const loading = document.createElement("p");
+        loading.className = "chat-empty";
+        loading.textContent = "Loading conversation…";
+        chatMessages.append(loading);
+
+        try {
+            const response = await fetch(`/api/tasks/${encodeURIComponent(selectedTaskId)}/messages`);
+            if (!response.ok) throw new Error(await responseError(response));
+            renderChatMessages(await response.json());
+        } catch (error) {
+            chatMessages.replaceChildren();
+            const failure = document.createElement("p");
+            failure.className = "chat-empty";
+            failure.textContent = `Could not load the conversation. ${error.message}`;
+            chatMessages.append(failure);
+        }
+    }
+
+    async function sendChatMessage(event) {
+        event.preventDefault();
+        if (selectedTaskId === null) return;
+        const message = chatInput.value.trim();
+        if (!message) return;
+
+        workspaceError.textContent = "";
+        chatSend.disabled = true;
+        chatSend.textContent = "Sending…";
+
+        const emptyState = chatMessages.querySelector(".chat-empty");
+        if (emptyState) emptyState.remove();
+
+        const userBubble = document.createElement("div");
+        userBubble.className = "chat-message user";
+        userBubble.textContent = message;
+        chatMessages.append(userBubble);
+
+        const assistantBubble = document.createElement("div");
+        assistantBubble.className = "chat-message assistant";
+        assistantBubble.textContent = "";
+        chatMessages.append(assistantBubble);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        try {
+            const response = await fetch(`/api/tasks/${encodeURIComponent(selectedTaskId)}/messages/stream`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Accept": "text/plain" },
+                body: JSON.stringify({ message })
+            });
+            if (!response.ok) throw new Error(await responseError(response));
+            chatInput.value = "";
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                assistantBubble.textContent += decoder.decode(value, { stream: true });
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            assistantBubble.textContent += decoder.decode();
+        } catch (error) {
+            assistantBubble.remove();
+            workspaceError.textContent = `Could not send the message. ${error.message}`;
+        } finally {
+            chatSend.disabled = false;
+            chatSend.textContent = "Send";
+            chatInput.focus();
+        }
+    }
+
+    async function draftPlanForSelectedTask() {
+        if (selectedTaskId === null) return;
+        workspaceError.textContent = "";
+        workspacePlanButton.disabled = true;
+        workspacePlanButton.textContent = "Drafting…";
+
+        try {
+            const response = await fetch(`/api/tasks/${encodeURIComponent(selectedTaskId)}/plan`, {
+                method: "POST"
+            });
+            if (!response.ok) throw new Error(await responseError(response));
+            const task = await response.json();
+            workspacePlan.hidden = false;
+            workspacePlanContent.replaceChildren();
+            appendFormattedText(workspacePlanContent, task.aiPlan);
+            workspacePlanButton.textContent = "Regenerate plan with AI";
+            await loadTasks();
+            taskList.append(taskWorkspace);
+            taskWorkspace.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } catch (error) {
+            workspaceError.textContent = `Could not draft the plan. ${error.message}`;
+        } finally {
+            workspacePlanButton.disabled = false;
+        }
+    }
+
+    async function setCompleted(id, completed, button) {
+        button.disabled = true;
+        try {
+            const response = await fetch(`/api/tasks/${encodeURIComponent(id)}/complete`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ completed })
+            });
+            if (!response.ok) throw new Error(await responseError(response));
+            await loadTasks();
+        } catch (error) {
+            button.disabled = false;
+            formNotice.textContent = `Could not update the task. ${error.message}`;
+        }
     }
 
     async function deleteTask(id, button) {
@@ -346,20 +708,63 @@
         submitLabel.textContent = "Saving…";
 
         try {
-            const response = await fetch("/api/tasks", {
+            const response = await fetch("/api/tasks/stream", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     title: titleInput.value.trim(),
-                    rawNotes: notesInput.value.trim()
+                    rawNotes: notesInput.value.trim(),
+                    expectedDeadline: deadlineInput.value || null,
+                    draftPlanRequested: draftPlanInput.checked
                 })
             });
             if (!response.ok) throw new Error(await responseError(response));
 
-            form.reset();
-            document.getElementById("character-count").textContent = "0/2000";
-            await loadTasks();
-            titleInput.focus();
+            let summaryText = "";
+            let planText = "";
+            let completed = false;
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = "";
+
+            const processBlock = (block) => {
+                const lines = block.split(/\r?\n/);
+                const eventLine = lines.find((line) => /^event:\s*/.test(line));
+                const dataLines = lines.filter((line) => /^data:\s*/.test(line));
+                const dataLine = dataLines.length > 0 ? dataLines.join("\n") : null;
+                if (!eventLine || !dataLine) return;
+
+                const eventName = eventLine.replace(/^event:\s*/, "");
+                const data = JSON.parse(dataLines
+                    .map((line) => line.replace(/^data:\s*/, ""))
+                    .join("\n"));
+                if (eventName === "summary") {
+                    summaryText += data;
+                    formNotice.textContent = `Creating task — AI summary: ${summaryText}`;
+                } else if (eventName === "plan") {
+                    planText += data;
+                    formNotice.textContent = `Creating task — AI plan: ${planText}`;
+                } else if (eventName === "done") {
+                    completed = true;
+                    form.reset();
+                    document.getElementById("character-count").textContent = "0/2000";
+                    formNotice.textContent = `Task created. AI summary: ${data.aiSummary || "Not available."}`;
+                    loadTasks();
+                    titleInput.focus();
+                }
+            };
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                buffer += decoder.decode(value, { stream: true });
+                const blocks = buffer.split(/\r?\n\r?\n/);
+                buffer = blocks.pop() || "";
+                blocks.forEach(processBlock);
+            }
+            buffer += decoder.decode();
+            if (buffer.trim()) processBlock(buffer);
+            if (!completed) throw new Error("The task stream ended before completion.");
         } catch (error) {
             formNotice.textContent = `Could not save the task. ${error.message}`;
         } finally {
@@ -369,6 +774,12 @@
     });
 
     document.getElementById("refresh-button").addEventListener("click", loadTasks);
+    document.getElementById("workspace-close").addEventListener("click", () => {
+        taskWorkspace.hidden = true;
+        selectedTaskId = null;
+    });
+    workspacePlanButton.addEventListener("click", draftPlanForSelectedTask);
+    chatForm.addEventListener("submit", sendChatMessage);
     loadTasks();
 </script>
 </body>

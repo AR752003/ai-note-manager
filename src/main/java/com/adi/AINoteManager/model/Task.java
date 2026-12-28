@@ -1,6 +1,7 @@
 package com.adi.AINoteManager.model;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity // Tells Hibernate: "Create a database table named 'tasks' for this class"
@@ -20,7 +21,18 @@ public class Task {
     @Column(length = 1000)
     private String aiSummary; // Generated automatically by Spring AI
 
+    @Column(length = 4000)
+    private String aiPlan;
+
     private String priority; // HIGH, MEDIUM, LOW
+
+    private LocalDate expectedDeadline;
+
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean completed;
+
+    @Transient
+    private boolean draftPlanRequested;
 
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -33,7 +45,15 @@ public class Task {
     public void setRawNotes(String rawNotes) { this.rawNotes = rawNotes; }
     public String getAiSummary() { return aiSummary; }
     public void setAiSummary(String aiSummary) { this.aiSummary = aiSummary; }
+    public String getAiPlan() { return aiPlan; }
+    public void setAiPlan(String aiPlan) { this.aiPlan = aiPlan; }
     public String getPriority() { return priority; }
     public void setPriority(String priority) { this.priority = priority; }
+    public LocalDate getExpectedDeadline() { return expectedDeadline; }
+    public void setExpectedDeadline(LocalDate expectedDeadline) { this.expectedDeadline = expectedDeadline; }
+    public boolean isCompleted() { return completed; }
+    public void setCompleted(boolean completed) { this.completed = completed; }
+    public boolean isDraftPlanRequested() { return draftPlanRequested; }
+    public void setDraftPlanRequested(boolean draftPlanRequested) { this.draftPlanRequested = draftPlanRequested; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 }
